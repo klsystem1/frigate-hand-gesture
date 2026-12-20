@@ -1,35 +1,47 @@
-# Installation notes
+# Installation
 
-## Docker networks
+## Requirements
 
-The supplied Compose file assumes two existing external Docker networks named `frigate_default` and `mosquitto_default`. Your installation may use different names. Check with:
-
-```bash
-docker network ls
-```
-
-Edit the network names in `docker-compose.yml` to match your environment.
+- Docker Engine and Docker Compose
+- Frigate with MQTT and face recognition enabled
+- An MQTT broker reachable from the container
+- A Docker network named mosquitto_default, or the network configured in docker-compose.yml
 
 ## Configuration
 
-```bash
-cp config/config.example.yml config/config.yml
-nano config/config.yml
-```
+Clone the repository and enter its directory.
 
-Use the camera name exactly as it appears in Frigate. The snapshot URL must be reachable from the service container. The allowlist must contain the exact face-recognition labels emitted by Frigate.
+Create the environment file:
+
+    cp .env.example .env
+
+Edit .env and configure:
+
+- FRIGATE_IMAGE_URL: Frigate snapshot URL
+- FRIGATE_CAMERA: camera name in Frigate
+- FRIGATE_MQTT_TOPIC: Frigate event topic
+- MQTT_HOST and MQTT_PORT: broker connection
+- MQTT_COMMAND_TOPIC: output topic
+- ALLOWED_PERSONS: comma-separated exact Frigate face labels
+
+An empty ALLOWED_PERSONS value denies everyone.
+
+The default snapshot URL is http://frigate:5000/api/garage/latest.jpg. Make sure the hostname and Docker network are correct for your installation.
 
 ## Start
 
-```bash
-docker compose up -d --build
-docker compose logs -f frigate-hand-gesture
-```
+    docker compose up -d --build
 
-## Test MQTT without controlling devices
+View logs:
 
-```bash
-mosquitto_sub -h YOUR_MQTT_HOST -t 'frigate-hand-gesture/#' -v
-```
+    docker compose logs -f handgesture
 
-Check that a valid gesture produces a JSON event. Connect home-automation rules only after testing the event stream.
+## Test MQTT
+
+Subscribe to the configured output topic, for example:
+
+    mosquitto_sub -h YOUR_MQTT_HOST -t handgesture/test -v
+
+Gesture messages use the LIVE pipe-separated format. Diagnostic messages start with ANGLE.
+
+Test with physical actuators disconnected. Only connect home automation actions after verifying the messages and adding independent safety checks.

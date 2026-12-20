@@ -15,6 +15,5 @@ COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
 COPY src/ ./src/
-COPY config/config.example.yml ./config/config.example.yml
 
-CMD ["python", "-u", "src/handlive.py", "--config", "/app/config/config.yml"]
+CMD ["python", "-u", "src/handlive.py"]

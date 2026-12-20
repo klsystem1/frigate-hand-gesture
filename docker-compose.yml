@@ -1,20 +1,20 @@
 services:
-  frigate-hand-gesture:
+  handgesture:
     build: .
-    container_name: frigate-hand-gesture
+    image: handgesture:latest
+    container_name: handgesture
     restart: unless-stopped
-    volumes:
-      - ./config/config.yml:/app/config/config.yml:ro
+    environment:
+      FRIGATE_IMAGE_URL: ${FRIGATE_IMAGE_URL:-http://frigate:5000/api/garage/latest.jpg}
+      FRIGATE_CAMERA: ${FRIGATE_CAMERA:-garage}
+      FRIGATE_MQTT_TOPIC: ${FRIGATE_MQTT_TOPIC:-frigate/events}
+      MQTT_HOST: ${MQTT_HOST:-mosquitto}
+      MQTT_PORT: ${MQTT_PORT:-1883}
+      MQTT_COMMAND_TOPIC: ${MQTT_COMMAND_TOPIC:-handgesture/test}
+      ALLOWED_PERSONS: ${ALLOWED_PERSONS:-}
     networks:
-      - frigate
-      - mqtt
-    # No ports are exposed. The service communicates outbound to Frigate and MQTT.
+      - mosquitto_default
 
 networks:
-  # Adjust these external network names to match your Docker installation.
-  frigate:
+  mosquitto_default:
     external: true
-    name: frigate_default
-  mqtt:
-    external: true
-    name: mosquitto_default
