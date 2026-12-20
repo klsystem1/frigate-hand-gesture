@@ -1,0 +1,6 @@
+opencv-python-headless==4.10.0.84
+mediapipe==0.10.21
+numpy<2
+requests==2.32.3
+paho-mqtt==2.1.0
+PyYAML==6.0.2

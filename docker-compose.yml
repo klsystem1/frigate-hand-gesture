@@ -1,0 +1,20 @@
+services:
+  frigate-hand-gesture:
+    build: .
+    container_name: frigate-hand-gesture
+    restart: unless-stopped
+    volumes:
+      - ./config/config.yml:/app/config/config.yml:ro
+    networks:
+      - frigate
+      - mqtt
+    # No ports are exposed. The service communicates outbound to Frigate and MQTT.
+
+networks:
+  # Adjust these external network names to match your Docker installation.
+  frigate:
+    external: true
+    name: frigate_default
+  mqtt:
+    external: true
+    name: mosquitto_default

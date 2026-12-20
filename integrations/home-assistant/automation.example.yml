@@ -1,0 +1,18 @@
+# Example MQTT trigger only. It logs the recognized gesture.
+# Add your own independent safety checks before controlling devices.
+alias: Frigate hand gesture - log event
+description: Consume gesture events from frigate-hand-gesture.
+mode: queued
+triggers:
+  - trigger: mqtt
+    topic: frigate-hand-gesture/events
+conditions: []
+actions:
+  - action: system_log.write
+    data:
+      level: info
+      message: >
+        Frigate hand gesture event:
+        {{ trigger.payload_json.person }} /
+        {{ trigger.payload_json.gesture }} /
+        {{ trigger.payload_json.action }}
